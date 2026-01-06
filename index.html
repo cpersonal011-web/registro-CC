@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FO-CC-007 Inspección de Limpieza - Albay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --albay-blue: #1e3a8a; }
+        @media print { 
+            .no-print { display: none !important; } 
+            body { background: white; padding: 0; margin: 0; } 
+            .container-shadow { box-shadow: none; border: none; }
+            .print-break { page-break-inside: avoid; }
+        }
+        .loader { border: 3px solid #f3f3f3; border-radius: 50%; border-top: 3px solid #3498db; width: 18px; height: 18px; animation: spin 1s linear infinite; display: inline-block; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .option-btn { display: flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; border: 2px solid #e2e8f0; border-radius: 0.5rem; font-size: 0.7rem; font-weight: 800; color: #94a3b8; cursor: pointer; transition: 0.2s; }
+        input[type="radio"]:checked + .option-btn { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .view-mode { border: 4px solid #2563eb; position: relative; }
+        .view-mode::before { content: 'MODO VISTA / HISTORIAL'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #2563eb; color: white; padding: 2px 12px; border-radius: 20px; font-size: 10px; font-weight: bold; z-index: 50; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-2 md:p-6 font-sans text-slate-900">
+    <div id="mainContainer" class="max-w-5xl mx-auto bg-white shadow-2xl rounded-xl border border-blue-100 overflow-hidden container-shadow">
+        
+        <!-- Encabezado -->
+        <div class="bg-blue-900 p-4 text-white flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-white p-2 rounded-lg">
+                    <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center font-bold text-white text-xl">A</div>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-extrabold uppercase leading-tight">Inspección de Limpieza de Unidades</h1>
+                    <p class="text-blue-200 text-xs font-medium italic">CONTROL DE CALIDAD | FO-CC-007</p>
+                </div>
+            </div>
+            <div class="bg-blue-800/50 p-2 rounded-lg text-[10px] text-right border border-blue-700">
+                <p>Fecha Emisión: 04/11/2019</p>
+                <p class="font-bold text-yellow-400">Versión: 02 (02/01/2025)</p>
+            </div>
+        </div>
+
+        <form id="inspectionForm" class="p-4 md:p-8 space-y-8">
+            <!-- Datos de Identificación -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Tipo de Vehículo</label>
+                        <select id="tipoVehiculo" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-sm" required>
+                            <option value="">Seleccione...</option>
+                            <option>Panel</option><option>Camión</option><option>Pick-up</option>
+                            <option>Camión con barandas</option><option>Furgón</option><option>Granelera</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-2">Relación Comercial</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center p-2 border rounded bg-white text-[11px] cursor-pointer"><input type="radio" name="relacion" value="Proveedor" class="mr-2" required> Proveedor</label>
+                            <label class="flex items-center p-2 border rounded bg-white text-[11px] cursor-pointer"><input type="radio" name="relacion" value="Cliente" class="mr-2"> Cliente</label>
+                            <label class="flex items-center p-2 border rounded bg-white text-[11px] cursor-pointer"><input type="radio" name="relacion" value="Rentado" class="mr-2"> Rentado</label>
+                            <label class="flex items-center p-2 border rounded bg-white text-[11px] cursor-pointer"><input type="radio" name="relacion" value="Propio" class="mr-2"> Propio</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Nombre (Entidad/Empresa)</label>
+                        <input type="text" id="nombreEntidad" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Piloto</label>
+                        <input type="text" id="piloto" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-sm">
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Placas</label>
+                        <input type="text" id="placas" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Producto</label>
+                        <input type="text" id="producto" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-sm">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Criterios de Inspección (Sección 1, 2, 4 simplificadas para el ejemplo, pero completas en lógica) -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-6 print-break">
+                <div class="border rounded-lg shadow-sm overflow-hidden">
+                    <div class="bg-blue-50 px-3 py-2 border-b font-bold text-blue-900 text-xs uppercase">1) EXTERIOR</div>
+                    <div class="divide-y text-xs">
+                        <div class="flex items-center justify-between p-3"><span>a) Limpieza</span> <div class="flex gap-1">
+                            <label><input type="radio" name="c_ext_limp" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                            <label><input type="radio" name="c_ext_limp" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                            <label><input type="radio" name="c_ext_limp" value="NA" class="hidden"><span class="option-btn">NA</span></label>
+                        </div></div>
+                        <div class="flex items-center justify-between p-3"><span>b) Sin humedad</span> <div class="flex gap-1">
+                            <label><input type="radio" name="c_ext_hum" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                            <label><input type="radio" name="c_ext_hum" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                        </div></div>
+                    </div>
+                </div>
+
+                <div class="border rounded-lg shadow-sm overflow-hidden">
+                    <div class="bg-blue-50 px-3 py-2 border-b font-bold text-blue-900 text-xs uppercase">2) PUERTAS</div>
+                    <div class="divide-y text-xs">
+                        <div class="flex items-center justify-between p-3"><span>a) Cierre adecuado</span> <div class="flex gap-1">
+                            <label><input type="radio" name="c_pue_herm" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                            <label><input type="radio" name="c_pue_herm" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                        </div></div>
+                        <div class="flex items-center justify-between p-3"><span>b) Limpias de basura</span> <div class="flex gap-1">
+                            <label><input type="radio" name="c_pue_limp" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                            <label><input type="radio" name="c_pue_limp" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                        </div></div>
+                    </div>
+                </div>
+
+                <div class="border rounded-lg shadow-sm overflow-hidden md:col-span-2">
+                    <div class="bg-blue-50 px-3 py-2 border-b font-bold text-blue-900 text-xs uppercase">4) PISOS Y PAREDES</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 divide-x">
+                        <div class="divide-y text-xs">
+                            <div class="flex items-center justify-between p-3"><span>a) Sin olor extraño</span> <div class="flex gap-1">
+                                <label><input type="radio" name="c_pis_olo" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                                <label><input type="radio" name="c_pis_olo" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                            </div></div>
+                            <div class="flex items-center justify-between p-3"><span>b) Sin humedad</span> <div class="flex gap-1">
+                                <label><input type="radio" name="c_pis_hum" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                                <label><input type="radio" name="c_pis_hum" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                            </div></div>
+                        </div>
+                        <div class="divide-y text-xs">
+                            <div class="flex items-center justify-between p-3"><span>g) Sin Presencia de Plagas</span> <div class="flex gap-1">
+                                <label><input type="radio" name="c_pis_pla" value="C" class="hidden" required><span class="option-btn">C</span></label>
+                                <label><input type="radio" name="c_pis_pla" value="NC" class="hidden"><span class="option-btn">NC</span></label>
+                            </div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dictamen Final -->
+            <section class="bg-blue-900 rounded-xl p-6 text-white shadow-lg print-break">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-300 uppercase mb-3 tracking-widest">Dictamen Final</label>
+                        <div class="flex gap-4">
+                            <label class="flex-1">
+                                <input type="radio" name="dictamen" value="Aceptado" class="hidden peer" required>
+                                <div class="text-center p-3 border-2 border-white/20 rounded-lg cursor-pointer peer-checked:bg-green-600 peer-checked:border-green-400 font-black uppercase text-sm transition-all">ACEPTADO</div>
+                            </label>
+                            <label class="flex-1">
+                                <input type="radio" name="dictamen" value="Rechazado" class="hidden peer" required>
+                                <div class="text-center p-3 border-2 border-white/20 rounded-lg cursor-pointer peer-checked:bg-red-600 peer-checked:border-red-400 font-black uppercase text-sm transition-all">RECHAZADO</div>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blue-300 uppercase mb-3 tracking-widest">Verificación</label>
+                        <input type="date" id="fechaActual" class="w-full bg-white/10 border border-white/20 rounded p-2 text-sm text-white outline-none mb-3">
+                        <input type="text" id="nombreVerificador" class="w-full bg-white/10 border border-white/20 rounded p-2 text-sm text-white placeholder:text-white/40 outline-none" placeholder="Nombre de quien verifica" required>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-xs font-bold text-blue-300 uppercase mb-2 tracking-widest">Oportunidades de Mejora / Observaciones</label>
+                    <textarea id="observaciones" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white outline-none focus:border-blue-400 transition-all" rows="3"></textarea>
+                </div>
+            </section>
+
+            <!-- Acciones Principales -->
+            <div class="no-print flex flex-wrap justify-center gap-4 py-4 border-t border-slate-100">
+                <button type="button" onclick="window.print()" class="px-6 py-3 border-2 border-slate-300 rounded-lg font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                    IMPRIMIR
+                </button>
+                <button type="button" onclick="window.saveAsPDF()" class="px-6 py-3 bg-red-600 text-white rounded-lg font-bold shadow-md hover:bg-red-700 transition flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                    GUARDAR PDF
+                </button>
+                <button type="submit" id="saveBtn" class="px-10 py-3 bg-blue-600 text-white rounded-lg font-black shadow-xl hover:bg-blue-700 transition flex items-center justify-center gap-3 min-w-[200px]">
+                    <span id="btnLoader" class="loader hidden"></span>
+                    <span id="btnText">GUARDAR INSPECCIÓN</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Historial -->
+        <div class="no-print bg-slate-50 border-t p-6">
+            <div class="flex justify-between items-end mb-4">
+                <h3 class="text-xs font-black text-slate-500 uppercase tracking-tighter">Historial de Registros</h3>
+                <div id="statusMsg" class="text-[10px] text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded-full border border-blue-100">Iniciando...</div>
+            </div>
+            
+            <div class="overflow-x-auto rounded-lg shadow-sm border border-slate-200">
+                <table class="w-full text-[11px] bg-white text-left">
+                    <thead class="bg-slate-200 text-slate-600 uppercase font-bold">
+                        <tr>
+                            <th class="p-3">Fecha</th>
+                            <th class="p-3">Placas</th>
+                            <th class="p-3">Empresa</th>
+                            <th class="p-3 text-center">Dictamen</th>
+                            <th class="p-3 text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="5" class="p-10 text-center text-slate-400 italic">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'inspeccion-transporte-001';
+
+        let user = null;
+        let cachedDocs = [];
+
+        // Inicializar Auth
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) { console.error("Auth error", e); }
+        };
+
+        initAuth();
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (user) {
+                document.getElementById('statusMsg').innerText = "🟢 Sistema Listo";
+                startSync();
+            }
+        });
+
+        function startSync() {
+            const collRef = collection(db, 'artifacts', appId, 'public', 'data', 'inspecciones');
+            onSnapshot(collRef, (snap) => {
+                cachedDocs = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => (b.ts || 0) - (a.ts || 0));
+                renderTable();
+            }, (err) => {
+                document.getElementById('statusMsg').innerText = "❌ Error de conexión";
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('historyBody');
+            if (cachedDocs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-10 text-center text-slate-400 italic">No hay registros aún.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = cachedDocs.map(d => `
+                <tr class="hover:bg-blue-50 transition-colors">
+                    <td class="p-3 font-bold text-blue-700 cursor-pointer" onclick="window.loadItem('${d.id}')">${d.Fecha || 'N/A'}</td>
+                    <td class="p-3 font-medium uppercase">${d.Placas || '---'}</td>
+                    <td class="p-3 text-slate-500 font-bold">${d.Empresa || '---'}</td>
+                    <td class="p-3 text-center">
+                        <span class="px-2 py-1 rounded-full text-[9px] font-black uppercase ${d.Dictamen === 'Aceptado' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                            ${d.Dictamen}
+                        </span>
+                    </td>
+                    <td class="p-3 text-center">
+                        <button onclick="window.deleteItem('${d.id}')" class="text-red-400 hover:text-red-600 font-bold text-[9px]">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.loadItem = (id) => {
+            const d = cachedDocs.find(x => x.id === id);
+            if(!d) return;
+            document.getElementById('inspectionForm').reset();
+            document.getElementById('mainContainer').classList.add('view-mode');
+            document.getElementById('btnText').innerText = "NUEVA INSPECCIÓN";
+            
+            // Llenar datos
+            document.getElementById('tipoVehiculo').value = d.Tipo || "";
+            document.getElementById('nombreEntidad').value = d.Empresa || "";
+            document.getElementById('piloto').value = d.Piloto || "";
+            document.getElementById('placas').value = d.Placas || "";
+            document.getElementById('producto').value = d.Producto || "";
+            document.getElementById('fechaActual').value = d.Fecha || "";
+            document.getElementById('nombreVerificador').value = d.Verificador || "";
+            document.getElementById('observaciones').value = d.Observaciones || "";
+
+            // Radios
+            if(d.Relacion) document.querySelector(`input[name="relacion"][value="${d.Relacion}"]`)?.click();
+            if(d.Dictamen) document.querySelector(`input[name="dictamen"][value="${d.Dictamen}"]`)?.click();
+            if(d.Checklist) {
+                Object.entries(d.Checklist).forEach(([key, val]) => {
+                    document.querySelector(`input[name="${key}"][value="${val}"]`)?.click();
+                });
+            }
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        };
+
+        window.deleteItem = async (id) => {
+            if(!confirm("¿Eliminar este registro?")) return;
+            try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inspecciones', id)); }
+            catch(e) { alert("Error"); }
+        };
+
+        window.saveAsPDF = () => {
+            const placas = document.getElementById('placas').value || 'Inspeccion';
+            const fecha = document.getElementById('fechaActual').value;
+            const originalTitle = document.title;
+            document.title = `${placas}_${fecha}`;
+            
+            // Forzar espera para que el sistema reconozca el cambio de título antes de imprimir
+            setTimeout(() => {
+                window.print();
+                document.title = originalTitle;
+            }, 500);
+        };
+
+        // EVENTO DE GUARDADO MEJORADO
+        document.getElementById('inspectionForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // PREVENIR RECARGA INMEDIATAMENTE
+            
+            if (document.getElementById('mainContainer').classList.contains('view-mode')) {
+                document.getElementById('mainContainer').classList.remove('view-mode');
+                document.getElementById('inspectionForm').reset();
+                document.getElementById('fechaActual').valueAsDate = new Date();
+                document.getElementById('btnText').innerText = "GUARDAR INSPECCIÓN";
+                return;
+            }
+
+            if (!user) {
+                alert("Esperando conexión con el servidor...");
+                return;
+            }
+
+            const btn = document.getElementById('saveBtn');
+            const loader = document.getElementById('btnLoader');
+            const btnText = document.getElementById('btnText');
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            btnText.innerText = "GUARDANDO...";
+
+            try {
+                const checklist = {};
+                e.target.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+                    if (r.name.startsWith('c_')) checklist[r.name] = r.value;
+                });
+
+                const payload = {
+                    Tipo: document.getElementById('tipoVehiculo').value,
+                    Empresa: document.getElementById('nombreEntidad').value,
+                    Relacion: document.querySelector('input[name="relacion"]:checked')?.value || "",
+                    Piloto: document.getElementById('piloto').value,
+                    Placas: document.getElementById('placas').value.toUpperCase(),
+                    Producto: document.getElementById('producto').value,
+                    Dictamen: document.querySelector('input[name="dictamen"]:checked')?.value || "",
+                    Fecha: document.getElementById('fechaActual').value,
+                    Verificador: document.getElementById('nombreVerificador').value,
+                    Observaciones: document.getElementById('observaciones').value,
+                    Checklist: checklist,
+                    ts: Date.now()
+                };
+
+                const collRef = collection(db, 'artifacts', appId, 'public', 'data', 'inspecciones');
+                await addDoc(collRef, payload);
+                
+                alert("✅ Registro guardado exitosamente.");
+                e.target.reset();
+                document.getElementById('fechaActual').valueAsDate = new Date();
+            } catch (err) {
+                console.error(err);
+                alert("Error al guardar: Verifique su conexión.");
+            } finally {
+                btn.disabled = false;
+                loader.classList.add('hidden');
+                btnText.innerText = "GUARDAR INSPECCIÓN";
+            }
+        });
+
+        document.getElementById('fechaActual').valueAsDate = new Date();
+    </script>
+</body>
+</html>
